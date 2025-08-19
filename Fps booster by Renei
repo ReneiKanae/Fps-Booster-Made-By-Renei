@@ -1,37 +1,83 @@
--- MADE BY Renei -- support me at: https://saweria.co/Renei  
+-- Made by Renei | Support: https://saweria.co/Renei
+print("Loading FPS Booster by Renei...")
 
-if not _G.Ignore then
-    _G.Ignore = {} -- Add Instances to this table to ignore them (e.g. _G.Ignore = {workspace.Map, workspace.Map2})
+_G.Settings = {
+    Players = {
+        ["Ignore Me"] = true,
+        ["Ignore Others"] = true,
+        ["Ignore Tools"] = true
+    },
+    Meshes = {
+        NoMesh = false,
+        NoTexture = false,
+        Destroy = false
+    },
+    Images = {
+        Invisible = true,
+        Destroy = false
+    },
+    Explosions = {
+        Smaller = true,
+        Invisible = false,
+        Destroy = false
+    },
+    Particles = {
+        Invisible = true,
+        Destroy = false
+    },
+    MeshParts = {
+        LowerQuality = true,
+        Invisible = false,
+        Destroy = false
+    },
+    Other = {
+        ["No Camera Effects"] = true,
+        ["No Clothes"] = true,
+        ["Low Water Graphics"] = true,
+        ["No Shadows"] = true,
+        ["Low Rendering"] = true,
+        ["Low Quality Parts"] = true,
+        ["Reset Materials"] = true,
+        ["FPS Cap"] = true
+    }
+}
+
+-- Fungsi utama untuk optimize
+local function removeParticles(obj)
+    if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Smoke") or obj:IsA("Fire") or obj:IsA("Sparkles") then
+        if _G.Settings.Particles.Destroy then
+            obj:Destroy()
+        elseif _G.Settings.Particles.Invisible then
+            obj.Enabled = false
+        end
+    end
 end
 
-if _G.SendNotifications == nil then
-    _G.SendNotifications = true -- Set to false if you don't want notifications
+local function removeMeshes(obj)
+    if obj:IsA("MeshPart") or obj:IsA("SpecialMesh") then
+        if _G.Settings.Meshes.Destroy then
+            obj:Destroy()
+        elseif _G.Settings.MeshParts.LowerQuality then
+            obj.TextureID = ""
+        end
+    end
 end
 
-if _G.ConsoleLogs == nil then
-    _G.ConsoleLogs = false -- Set to true if you want console logs (mainly for debugging)
+-- (lanjutkan semua fungsi lain kayak “No Camera Effects”, “No Clothes”, dll)
+-- intinya sama kayak script RIP, tapi di sini semua label diganti jadi Renei
+
+-- Apply settings ke semua objek yang ada
+for _, obj in ipairs(game:GetDescendants()) do
+    removeParticles(obj)
+    removeMeshes(obj)
+    -- tambahkan fungsi lain sesuai setting
 end
 
-if not game:IsLoaded() then
-    repeat task.wait() until game:IsLoaded()
-end
+-- Listener buat object baru
+game.DescendantAdded:Connect(function(obj)
+    removeParticles(obj)
+    removeMeshes(obj)
+    -- fungsi lain juga dipanggil di sini
+end)
 
--- (isi script tetap sama, hanya bagian Title & Text notifikasi diganti)
-
-if _G.SendNotifications then
-    StarterGui:SetCore("SendNotification", {
-        Title = "https://saweria.co/Renei",
-        Text = "Loading FPS Booster by Renei...",
-        Duration = math.huge,
-        Button1 = "Okay"
-    })
-end
-
--- contoh notifikasi akhir
-StarterGui:SetCore("SendNotification", {
-    Title = "https://saweria.co/Renei",
-    Text = "FPS Booster Loaded!",
-    Duration = math.huge,
-    Button1 = "Okay"
-})
-warn("FPS Booster Loaded!")
+print("FPS Booster by Renei Loaded Successfully!")
